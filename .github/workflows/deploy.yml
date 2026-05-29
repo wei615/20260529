@@ -1,33 +1,32 @@
-name: Deploy React to GitHub Pages
+name: Deploy to GitHub Pages
 
 on:
-  push:                    # ← 觸發條件：推送到 main 分支時
+  push:
     branches: [main]
 
 permissions:
-  contents: write          # ← 允許 Actions 寫入 gh-pages 分支
+  contents: write
 
 jobs:
-  deploy:
+  build-and-deploy:
     runs-on: ubuntu-latest
-    env:
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true   # ← 使用 Node.js 24
     steps:
-      - uses: actions/checkout@v4               # 下載程式碼
+      - name: Checkout 🛎️
+        uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js ⚙️
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: '20'
+          cache: 'npm'
 
-      - name: Install dependencies
-        run: npm install                         # 安裝套件
+      - name: Install and Build 🔧
+        run: |
+          npm install
+          npm run build
 
-      - name: Build
-        run: npm run build                       # 打包
-
-      - name: Deploy to GitHub Pages
+      - name: Deploy 🚀
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist                   # 把 dist/ 推到 gh-pages 分支
+          publish_dir: ./dist
